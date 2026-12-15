@@ -53,7 +53,7 @@ jobs:
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           version: "0.13.13" # exact: Renovate bumps it, with the seven-day wait
-          python-version: "3.14"
+          python-version: "3.15"
       - name: Build and publish
         # "always": fail if the token exchange does not work, rather than falling back.
         run: uv build && uv publish --trusted-publishing always
@@ -76,7 +76,7 @@ jobs:
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           version: "0.13.13" # exact: Renovate bumps it, with the seven-day wait
-          python-version: "3.14"
+          python-version: "3.15"
       - name: Install dependencies
         run: uv sync --only-group docs
       - name: Publish
