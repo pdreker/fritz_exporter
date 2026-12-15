@@ -81,6 +81,7 @@ class TestParseDocsisResponse:
         assert ds31["channel_id"] == 33
         assert ds31["standard"] == "DOCSIS 3.1"
         assert ds31["modulation"] == "4096QAM"
+        assert ds31["modulation_order"] == 4096
         assert ds31["frequency"] == "618.000"
         assert ds31["power_dbmv"] == pytest.approx(1.2)
         assert ds31["mer_db"] == pytest.approx(39.8)
@@ -98,6 +99,7 @@ class TestParseDocsisResponse:
         us31 = data["upstream"][0]
         assert us31["channel_id"] == 2
         assert us31["standard"] == "DOCSIS 3.1"
+        assert us31["modulation_order"] == 64
         assert us31["power_dbmv"] == pytest.approx(4.0)
 
     def test_empty_channel_list_sent_as_object_is_no_channels(self) -> None:
@@ -290,6 +292,23 @@ class TestWanDocsisCable:
         assert us31.labels["modulation"] == "64QAM"
         assert us31.labels["frequency"] == "41.800"
 
+    def test_docsis_modulation_order(self, mock_fritzconnection: MagicMock) -> None:
+        """The order is a gauge per channel, without the modulation label of the info."""
+        by_name = self._collect_docsis_metrics(mock_fritzconnection)
+
+        orders = {
+            (s.labels["direction"], s.labels["channel_id"], s.labels["standard"]): s.value
+            for s in by_name["fritz_docsis_modulation_order"].samples
+        }
+        assert orders == {
+            ("downstream", "33", "DOCSIS 3.1"): 4096,
+            ("downstream", "5", "DOCSIS 3.0"): 256,
+            ("upstream", "2", "DOCSIS 3.1"): 64,
+        }
+        assert all(
+            "modulation" not in s.labels for s in by_name["fritz_docsis_modulation_order"].samples
+        )
+
     def test_docsis_disabled_on_non_cable_box(self, mock_fritzconnection: MagicMock) -> None:
         """On a non-cable box (WAN access type != Cable), no DOCSIS samples."""
         by_name = collect_device(
@@ -370,3 +389,50 @@ class TestDocsisChannelId:
         data = parse_docsis_response(raw, issues)
         assert [ch["channel_id"] for ch in data["downstream"]] == [7]
         assert any("channelID: missing" in m for m in issues.messages)
+
+
+class TestDocsisModulationOrder:
+    @staticmethod
+    def _upstream(modulation: object, issues: Issues) -> int | None:
+        raw = {
+            "data": {
+                "channelUs": {"docsis30": [{"channelID": 1, "modulation": modulation}]},
+            }
+        }
+        return parse_docsis_response(raw, issues)["upstream"][0]["modulation_order"]
+
+    @pytest.mark.parametrize(
+        ("modulation", "order"),
+        [
+            ("4096QAM", 4096),
+            ("256QAM", 256),
+            ("128QAM", 128),
+            ("32QAM", 32),
+            ("8QAM", 8),
+            ("16-QAM", 16),
+            ("64qam", 64),
+            (" 256QAM ", 256),
+            ("QPSK", 4),
+        ],
+    )
+    def test_known_modulation_gives_its_order(self, modulation: str, order: int) -> None:
+        issues = Issues()
+        assert self._upstream(modulation, issues) == order
+        assert issues.messages == []
+
+    @pytest.mark.parametrize("modulation", ["", None])
+    def test_absent_modulation_gives_no_order_and_no_issue(self, modulation: object) -> None:
+        issues = Issues()
+        assert self._upstream(modulation, issues) is None
+        assert issues.messages == []
+
+    @pytest.mark.parametrize("modulation", ["OFDM", "100QAM", "2QAM", "0QAM", "QAM", "8PSK"])
+    def test_unknown_modulation_gives_no_order_and_an_issue(self, modulation: str) -> None:
+        """An unknown name exports no order, never 0 or a guess, and is recorded."""
+        issues = Issues()
+        assert self._upstream(modulation, issues) is None
+        expected = (
+            "docInfo data channelUs docsis30[0] modulation: "
+            "expected a QAM modulation such as 256QAM or QPSK"
+        )
+        assert issues.messages == [expected]

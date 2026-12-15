@@ -1811,6 +1811,15 @@ class WanDocsisCable(FritzCapability):
             unit="ms",
         )
         self._gauge(
+            "modulation",
+            "fritz_docsis_modulation_order",
+            "DOCSIS channel modulation order: QAM constellation points (4 for QPSK). "
+            "The subcarriers of a DOCSIS 3.1 channel differ; this is the one the box reports",
+            "direction",
+            "channel_id",
+            "standard",
+        )
+        self._gauge(
             "info",
             "fritz_docsis_channel_info",
             "DOCSIS channel information (always 1 if present)",
@@ -1821,10 +1830,14 @@ class WanDocsisCable(FritzCapability):
             "frequency",
         )
 
-    def _emit_info(
+    def _emit_channel(
         self, labels: list[str], direction: str, ch: DownstreamChannel | UpstreamChannel
     ) -> None:
-        """The info sample, whose labels are modulation and frequency."""
+        """The samples of both directions: power, modulation order and the info sample."""
+        channel_labels = [*labels, direction, str(ch["channel_id"]), ch["standard"]]
+        self._add("power", channel_labels, ch["power_dbmv"])
+        self._add("modulation", channel_labels, ch["modulation_order"])
+        # The info sample, whose labels are modulation and frequency.
         if ch["modulation"] is None or ch["frequency"] is None:
             return
         self._add(
@@ -1843,24 +1856,16 @@ class WanDocsisCable(FritzCapability):
     def _emit_downstream_metrics(self, labels: list[str], ch: DownstreamChannel) -> None:
         """Emit the quality metrics for one DOCSIS downstream channel."""
         channel_labels = [*labels, str(ch["channel_id"]), ch["standard"]]
-        self._add(
-            "power",
-            [*labels, "downstream", str(ch["channel_id"]), ch["standard"]],
-            ch["power_dbmv"],
-        )
+        self._emit_channel(labels, "downstream", ch)
         self._add("mer", channel_labels, ch["mer_db"])
         self._add("mse", channel_labels, ch["mse_db"])
         self._add("corrected_errors", channel_labels, ch["corrected_errors"])
         self._add("uncorrected_errors", channel_labels, ch["uncorrected_errors"])
         self._add("latency", channel_labels, ch["latency_ms"])
-        self._emit_info(labels, "downstream", ch)
 
     def _emit_upstream_metrics(self, labels: list[str], ch: UpstreamChannel) -> None:
         """Emit the metrics for one DOCSIS upstream channel."""
-        self._add(
-            "power", [*labels, "upstream", str(ch["channel_id"]), ch["standard"]], ch["power_dbmv"]
-        )
-        self._emit_info(labels, "upstream", ch)
+        self._emit_channel(labels, "upstream", ch)
 
     def _generate_metric_values(self, device: FritzDevice) -> None:
         data = parse_docsis_response(self._webui(device).fetch_page(DOC_INFO_PAGE), self.issues)

@@ -14,9 +14,10 @@ neobiker.de / dc8wan.de shell scripts.
 
 from __future__ import annotations
 
+import re
 from typing import Final, TypedDict
 
-from fritzexporter.reply import Issues, Reply
+from fritzexporter.reply import DataError, Issues, Reply
 
 __all__ = [
     "DOC_INFO_PAGE",
@@ -36,6 +37,7 @@ class DownstreamChannel(TypedDict):
     channel_id: int
     standard: str
     modulation: str | None
+    modulation_order: int | None
     frequency: str | None
     power_dbmv: float | None
     mer_db: float | None
@@ -52,6 +54,7 @@ class UpstreamChannel(TypedDict):
     channel_id: int
     standard: str
     modulation: str | None
+    modulation_order: int | None
     frequency: str | None
     power_dbmv: float | None
 
@@ -75,12 +78,45 @@ def _channels(section: Reply | None, issues: Issues) -> list[tuple[str, Reply]]:
     ]
 
 
+#: A QAM modulation as the box names it ("256QAM"); the number is the order.
+_QAM: Final = re.compile(r"(\d+)-?QAM", re.IGNORECASE)
+
+#: Modulations named otherwise, with their order. QPSK is 4-QAM.
+_NAMED_ORDERS: Final[dict[str, int]] = {"QPSK": 4}
+
+#: The smallest QAM constellation; every order is a power of two from here.
+_MIN_QAM_ORDER: Final = 4
+
+
+def _modulation_order(modulation: str | None, what: str) -> int | None:
+    """The order of a modulation (constellation points): 256 for "256QAM", 4 for "QPSK".
+
+    ``None`` if absent; a name that is no known modulation raises :class:`DataError`,
+    so the channel exports no order rather than a made-up one.
+    """
+    if not modulation:
+        return None
+    name = modulation.strip()
+    if name.upper() in _NAMED_ORDERS:
+        return _NAMED_ORDERS[name.upper()]
+    match = _QAM.fullmatch(name)
+    order = int(match.group(1)) if match else 0
+    if order < _MIN_QAM_ORDER or order & (order - 1):
+        msg = f"{what}: expected a QAM modulation such as 256QAM or QPSK"
+        raise DataError(msg)
+    return order
+
+
 def _upstream(ch: Reply, standard: str, issues: Issues) -> UpstreamChannel:
+    modulation = issues.text(ch, "modulation", "")
     return {
         # Every metric of a channel carries its id, so it is read strictly.
         "channel_id": ch.integer("channelID"),
         "standard": standard,
-        "modulation": issues.text(ch, "modulation", ""),
+        "modulation": modulation,
+        "modulation_order": issues.value(
+            lambda: _modulation_order(modulation, ch.where("modulation"))
+        ),
         "frequency": issues.text(ch, "frequency", ""),
         "power_dbmv": issues.opt_num(ch, "powerLevel"),
     }
@@ -105,7 +141,8 @@ def parse_docsis_response(raw: object, issues: Issues) -> DocsisData:
     Returns a :class:`DocsisData` with ``ready_state``, ``downstream`` and
     ``upstream`` lists of channel dicts. Downstream channels carry the quality
     fields (MER/MSE, errors, latency); upstream channels carry
-    power/modulation/frequency.
+    power/modulation/frequency. Both carry the modulation also as its order
+    (``modulation_order``: 256 for "256QAM").
 
     Empty values become ``None``. A defective value also becomes ``None`` and a
     channel with a missing or defective id is left out, both recorded in

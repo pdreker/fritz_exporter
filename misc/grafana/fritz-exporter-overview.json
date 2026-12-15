@@ -2988,6 +2988,71 @@
             "x": 0,
             "y": 84
           }
+        },
+        {
+          "type": "timeseries",
+          "title": "Modulation",
+          "description": "QAM order per channel (4 = QPSK); a drop means the line got worse. A DOCSIS 3.1 channel shows the order the box reports for it.",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              },
+              "expr": "fritz_docsis_modulation_order{friendly_name=\"$device\"}",
+              "refId": "A",
+              "legendFormat": "{{direction}} {{standard}} ch {{channel_id}}"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 2,
+                "fillOpacity": 0,
+                "gradientMode": "opacity",
+                "showPoints": "never",
+                "spanNulls": true,
+                "axisSoftMin": null,
+                "stacking": {
+                  "mode": "none",
+                  "group": "A"
+                },
+                "scaleDistribution": {
+                  "type": "log",
+                  "log": 2
+                }
+              },
+              "color": {
+                "mode": "palette-classic"
+              },
+              "unit": "suffix: QAM"
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom",
+              "calcs": [],
+              "showLegend": true
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "id": 45,
+          "gridPos": {
+            "h": 7,
+            "w": 16,
+            "x": 8,
+            "y": 84
+          }
         }
       ]
     },
@@ -2995,7 +3060,7 @@
       "type": "row",
       "title": "Fibre",
       "collapsed": true,
-      "id": 45,
+      "id": 46,
       "gridPos": {
         "h": 1,
         "w": 24,
@@ -3109,7 +3174,7 @@
               "sort": "desc"
             }
           },
-          "id": 46,
+          "id": 47,
           "gridPos": {
             "h": 8,
             "w": 12,
@@ -3184,7 +3249,7 @@
               "sort": "desc"
             }
           },
-          "id": 47,
+          "id": 48,
           "gridPos": {
             "h": 8,
             "w": 12,
@@ -3266,7 +3331,7 @@
               "sort": "desc"
             }
           },
-          "id": 48,
+          "id": 49,
           "gridPos": {
             "h": 6,
             "w": 12,
@@ -3330,7 +3395,7 @@
             "orientation": "auto",
             "wideLayout": true
           },
-          "id": 49,
+          "id": 50,
           "gridPos": {
             "h": 6,
             "w": 4,
@@ -3394,7 +3459,7 @@
             "orientation": "auto",
             "wideLayout": true
           },
-          "id": 50,
+          "id": 51,
           "gridPos": {
             "h": 3,
             "w": 4,
@@ -3458,7 +3523,7 @@
             "orientation": "auto",
             "wideLayout": true
           },
-          "id": 51,
+          "id": 52,
           "gridPos": {
             "h": 3,
             "w": 2,
@@ -3522,7 +3587,7 @@
             "orientation": "auto",
             "wideLayout": true
           },
-          "id": 52,
+          "id": 53,
           "gridPos": {
             "h": 3,
             "w": 2,
@@ -3595,7 +3660,7 @@
               }
             }
           ],
-          "id": 53,
+          "id": 54,
           "gridPos": {
             "h": 4,
             "w": 12,
@@ -3664,7 +3729,7 @@
               }
             }
           ],
-          "id": 54,
+          "id": 55,
           "gridPos": {
             "h": 4,
             "w": 12,
@@ -3678,7 +3743,7 @@
       "type": "row",
       "title": "LAN",
       "collapsed": true,
-      "id": 55,
+      "id": 56,
       "gridPos": {
         "h": 1,
         "w": 24,
@@ -3758,7 +3823,7 @@
             "orientation": "auto",
             "wideLayout": true
           },
-          "id": 56,
+          "id": 57,
           "gridPos": {
             "h": 6,
             "w": 4,
@@ -3838,7 +3903,7 @@
             "orientation": "auto",
             "wideLayout": true
           },
-          "id": 57,
+          "id": 58,
           "gridPos": {
             "h": 6,
             "w": 4,
@@ -3913,7 +3978,7 @@
               "sort": "desc"
             }
           },
-          "id": 58,
+          "id": 59,
           "gridPos": {
             "h": 6,
             "w": 8,
@@ -3988,7 +4053,7 @@
               "sort": "desc"
             }
           },
-          "id": 59,
+          "id": 60,
           "gridPos": {
             "h": 6,
             "w": 8,
@@ -4002,7 +4067,7 @@
       "type": "row",
       "title": "WiFi",
       "collapsed": true,
-      "id": 60,
+      "id": 61,
       "gridPos": {
         "h": 1,
         "w": 24,
@@ -4210,7 +4275,7 @@
               }
             }
           ],
-          "id": 61,
+          "id": 62,
           "gridPos": {
             "h": 6,
             "w": 12,
@@ -4272,7 +4337,7 @@
               "sort": "desc"
             }
           },
-          "id": 62,
+          "id": 63,
           "gridPos": {
             "h": 6,
             "w": 12,
@@ -4347,7 +4412,7 @@
               "sort": "desc"
             }
           },
-          "id": 63,
+          "id": 64,
           "gridPos": {
             "h": 7,
             "w": 12,
@@ -4512,7 +4577,7 @@
               }
             }
           ],
-          "id": 64,
+          "id": 65,
           "gridPos": {
             "h": 7,
             "w": 12,
@@ -4526,7 +4591,7 @@
       "type": "row",
       "title": "Mesh",
       "collapsed": true,
-      "id": 65,
+      "id": 66,
       "gridPos": {
         "h": 1,
         "w": 24,
@@ -4587,7 +4652,7 @@
               "showLegend": false
             }
           },
-          "id": 66,
+          "id": 67,
           "gridPos": {
             "h": 5,
             "w": 24,
@@ -4683,7 +4748,7 @@
               "sort": "desc"
             }
           },
-          "id": 67,
+          "id": 68,
           "gridPos": {
             "h": 8,
             "w": 24,
@@ -4697,7 +4762,7 @@
       "type": "row",
       "title": "Hosts (host_info)",
       "collapsed": true,
-      "id": 68,
+      "id": 69,
       "gridPos": {
         "h": 1,
         "w": 24,
@@ -4760,7 +4825,7 @@
             "orientation": "auto",
             "wideLayout": true
           },
-          "id": 69,
+          "id": 70,
           "gridPos": {
             "h": 8,
             "w": 4,
@@ -4822,7 +4887,7 @@
               "sort": "desc"
             }
           },
-          "id": 70,
+          "id": 71,
           "gridPos": {
             "h": 8,
             "w": 20,
@@ -4980,7 +5045,7 @@
               }
             }
           ],
-          "id": 71,
+          "id": 72,
           "gridPos": {
             "h": 10,
             "w": 24,
@@ -4994,7 +5059,7 @@
       "type": "row",
       "title": "Smart home",
       "collapsed": true,
-      "id": 72,
+      "id": 73,
       "gridPos": {
         "h": 1,
         "w": 24,
@@ -5065,7 +5130,7 @@
               "sort": "desc"
             }
           },
-          "id": 73,
+          "id": 74,
           "gridPos": {
             "h": 7,
             "w": 12,
@@ -5176,7 +5241,7 @@
               "sort": "desc"
             }
           },
-          "id": 74,
+          "id": 75,
           "gridPos": {
             "h": 7,
             "w": 12,
@@ -5237,7 +5302,7 @@
               "sort": "desc"
             }
           },
-          "id": 75,
+          "id": 76,
           "gridPos": {
             "h": 7,
             "w": 12,
@@ -5300,7 +5365,7 @@
             "namePlacement": "auto",
             "sizing": "auto"
           },
-          "id": 76,
+          "id": 77,
           "gridPos": {
             "h": 7,
             "w": 6,
@@ -5372,7 +5437,7 @@
             "namePlacement": "auto",
             "sizing": "auto"
           },
-          "id": 77,
+          "id": 78,
           "gridPos": {
             "h": 7,
             "w": 6,
@@ -5456,7 +5521,7 @@
               "showLegend": false
             }
           },
-          "id": 78,
+          "id": 79,
           "gridPos": {
             "h": 6,
             "w": 12,
@@ -5743,7 +5808,7 @@
               }
             }
           ],
-          "id": 79,
+          "id": 80,
           "gridPos": {
             "h": 6,
             "w": 12,
@@ -5757,7 +5822,7 @@
       "type": "row",
       "title": "Provider management (TR-069, USP)",
       "collapsed": true,
-      "id": 80,
+      "id": 81,
       "gridPos": {
         "h": 1,
         "w": 24,
@@ -5822,7 +5887,7 @@
               }
             }
           ],
-          "id": 81,
+          "id": 82,
           "gridPos": {
             "h": 4,
             "w": 8,
@@ -5902,7 +5967,7 @@
             "orientation": "auto",
             "wideLayout": true
           },
-          "id": 82,
+          "id": 83,
           "gridPos": {
             "h": 4,
             "w": 4,
@@ -5966,7 +6031,7 @@
             "orientation": "auto",
             "wideLayout": true
           },
-          "id": 83,
+          "id": 84,
           "gridPos": {
             "h": 4,
             "w": 4,
@@ -6046,7 +6111,7 @@
             "orientation": "auto",
             "wideLayout": true
           },
-          "id": 84,
+          "id": 85,
           "gridPos": {
             "h": 4,
             "w": 4,
@@ -6137,7 +6202,7 @@
             "orientation": "auto",
             "wideLayout": true
           },
-          "id": 85,
+          "id": 86,
           "gridPos": {
             "h": 4,
             "w": 4,

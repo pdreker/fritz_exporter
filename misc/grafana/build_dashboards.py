@@ -162,6 +162,7 @@ def timeseries(  # noqa: PLR0913
     soft_min: float | None = None,
     line_width: int | None = None,
     gradient: str = "opacity",
+    log2: bool = False,
 ) -> Panel:
     custom: dict[str, Any] = {
         "drawStyle": draw,
@@ -173,6 +174,8 @@ def timeseries(  # noqa: PLR0913
         "axisSoftMin": soft_min,
         "stacking": {"mode": "normal" if stack else "none", "group": "A"},
     }
+    if log2:
+        custom["scaleDistribution"] = {"type": "log", "log": 2}
     defaults: dict[str, Any] = {"custom": custom, "color": {"mode": "palette-classic"}}
     if decimals is not None:
         defaults["decimals"] = decimals
@@ -1052,6 +1055,24 @@ def overview() -> dict:  # noqa: PLR0915
             steps=thresholds((None, "green"), (180, "orange"), (600, "red")),
         ),
         8,
+        7,
+    )
+    lay.add(
+        timeseries(
+            "Modulation",
+            targets(
+                (
+                    q("fritz_docsis_modulation_order"),
+                    "{{direction}} {{standard}} ch {{channel_id}}",
+                )
+            ),
+            unit="suffix: QAM",
+            fill=0,
+            log2=True,
+            description="QAM order per channel (4 = QPSK); a drop means the line got worse. "
+            "A DOCSIS 3.1 channel shows the order the box reports for it.",
+        ),
+        16,
         7,
     )
 
