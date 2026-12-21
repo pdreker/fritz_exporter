@@ -1,8 +1,8 @@
 # The requirements and the wheel are the same on every platform: build them once,
 # on the build host, with the versions and hashes from uv.lock.
-FROM --platform=$BUILDPLATFORM docker.io/astral/uv:0.13.13 AS uv
+FROM --platform=$BUILDPLATFORM docker.io/astral/uv:0.13.15 AS uv
 
-FROM --platform=$BUILDPLATFORM python:3.15.1-alpine AS build
+FROM --platform=$BUILDPLATFORM python:3.15.2-alpine AS build
 COPY --from=uv /uv /usr/local/bin/uv
 WORKDIR /app
 
@@ -14,7 +14,7 @@ RUN uv export --frozen --no-dev --no-emit-project --format requirements.txt \
     uv build --wheel
 
 # Build the actual runner
-FROM python:3.15.1-alpine
+FROM python:3.15.2-alpine
 
 LABEL Name=fritzbox_exporter
 EXPOSE 9787
