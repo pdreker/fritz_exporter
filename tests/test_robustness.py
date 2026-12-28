@@ -714,12 +714,20 @@ class TestCheckSamples:
 
         _check_samples({"m": family}, {"m": 1})
 
-    @pytest.mark.parametrize(("labels", "value"), [(["x"], "1"), (["x"], None), ([5], 1)])
-    def test_unrenderable_samples_raise(self, labels: list[Any], value: str | int | None) -> None:
+    @pytest.mark.parametrize("value", ["1", None])
+    def test_value_that_is_no_number_raises(self, value: str | None) -> None:
         family = GaugeMetricFamily("m", "h", labels=["a"])
-        family.add_metric(labels, value)  # ty: ignore[invalid-argument-type]
+        family.add_metric(["x"], value)  # ty: ignore[invalid-argument-type]
 
-        with pytest.raises(DataError, match="metric m:"):
+        with pytest.raises(DataError, match="metric m: sample value"):
+            _check_samples({"m": family}, {"m": 0})
+
+    def test_label_that_is_no_text_raises(self) -> None:
+        family = GaugeMetricFamily("m", "h", labels=["a"])
+        # Not add_metric(): since prometheus-client 0.27.0 it turns labels into text.
+        family.add_sample("m", {"a": 5}, 1)  # ty: ignore[invalid-argument-type]
+
+        with pytest.raises(DataError, match="metric m: label value"):
             _check_samples({"m": family}, {"m": 0})
 
 
